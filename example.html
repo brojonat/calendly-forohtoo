@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment-Gated Calendly Booking - Example</title>
+
+  <!-- Widget Styles -->
+  <link rel="stylesheet" href="payment-booking-widget.css">
+
+  <!-- QR Code Library (Required) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <!-- Calendly Widget (Optional - can also use iframe fallback) -->
+  <script src="https://assets.calendly.com/assets/external/widget.js"></script>
+
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .page-header {
+      text-align: center;
+      color: white;
+      margin-bottom: 32px;
+    }
+
+    .page-header h1 {
+      margin: 0 0 8px 0;
+      font-size: 32px;
+      font-weight: 700;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .page-header p {
+      margin: 0;
+      font-size: 16px;
+      opacity: 0.9;
+    }
+
+    .instructions {
+      max-width: 600px;
+      margin: 32px auto;
+      padding: 24px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+
+    .instructions h2 {
+      margin: 0 0 16px 0;
+      font-size: 20px;
+      font-weight: 700;
+      color: #1f2937;
+    }
+
+    .instructions p {
+      margin: 0 0 12px 0;
+      line-height: 1.6;
+      color: #6b7280;
+    }
+
+    .instructions code {
+      padding: 2px 6px;
+      background: #f3f4f6;
+      border-radius: 4px;
+      font-size: 14px;
+      color: #dc2626;
+    }
+
+    .instructions ol {
+      margin: 12px 0;
+      padding-left: 24px;
+      color: #6b7280;
+    }
+
+    .instructions li {
+      margin: 8px 0;
+      line-height: 1.6;
+    }
+
+    .note {
+      margin-top: 16px;
+      padding: 12px 16px;
+      background: #fef3c7;
+      border-left: 4px solid #f59e0b;
+      border-radius: 4px;
+    }
+
+    .note p {
+      margin: 0;
+      color: #92400e;
+      font-size: 14px;
+    }
+
+    .note strong {
+      color: #78350f;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-header">
+    <h1>Payment-Gated Booking Demo</h1>
+    <p>Pay with USDC to unlock Calendly scheduling</p>
+  </div>
+
+  <!--
+    ============================================================================
+    PAYMENT BOOKING WIDGET
+    ============================================================================
+
+    Configure the widget using data attributes on the container element.
+    The widget will auto-initialize on page load.
+  -->
+  <div id="payment-booking-widget"
+       data-forohtoo-server="https://your-forohtoo-server.com"
+       data-wallet-address="YourSolanaWalletAddress"
+       data-payment-amount-usdc="10"
+       data-payment-network="devnet"
+       data-calendly-url="https://calendly.com/yourname/30min"
+       data-booking-title="30 Minute Consultation"
+       data-booking-description="One-on-one consultation call to discuss your project"
+       data-timeout-seconds="900">
+  </div>
+
+  <!-- Widget Script (Must be loaded after the container element) -->
+  <script src="payment-booking-widget.js"></script>
+
+  <!-- Optional: Manual Initialization -->
+  <!--
+  <script>
+    // You can also initialize the widget manually with JavaScript
+    // This gives you more control and allows you to pass options programmatically
+
+    window.addEventListener('DOMContentLoaded', function() {
+      const widget = PaymentBookingWidget.init('#payment-booking-widget', {
+        forohtooServer: 'https://your-forohtoo-server.com',
+        walletAddress: 'YourSolanaWalletAddress',
+        paymentAmountUSDC: 10,
+        paymentNetwork: 'devnet',
+        calendlyUrl: 'https://calendly.com/yourname/30min',
+        bookingTitle: '30 Minute Consultation',
+        bookingDescription: 'One-on-one consultation call',
+        timeoutSeconds: 900,
+        allowOverpayment: false
+      });
+
+      // Store widget instance for later use
+      // widget.destroy() to cleanup
+    });
+  </script>
+  -->
+
+  <!-- Instructions -->
+  <div class="instructions">
+    <h2>Setup Instructions</h2>
+
+    <p>To use this widget on your website:</p>
+
+    <ol>
+      <li>
+        <strong>Update Configuration:</strong> Replace the data attributes in the HTML above with your actual values:
+        <ul style="margin-top: 8px;">
+          <li><code>data-forohtoo-server</code>: Your forohtoo server URL</li>
+          <li><code>data-wallet-address</code>: Your Solana wallet address</li>
+          <li><code>data-payment-amount-usdc</code>: Payment amount (e.g., 10)</li>
+          <li><code>data-payment-network</code>: "mainnet" or "devnet"</li>
+          <li><code>data-calendly-url</code>: Your Calendly scheduling link</li>
+        </ul>
+      </li>
+
+      <li>
+        <strong>Register Wallet:</strong> Ensure your wallet is registered in forohtoo and the server is running with CORS enabled for your domain.
+      </li>
+
+      <li>
+        <strong>Test Payment Flow:</strong>
+        <ul style="margin-top: 8px;">
+          <li>For devnet testing: Use devnet USDC faucet</li>
+          <li>Scan the QR code with a Solana wallet</li>
+          <li>Send the payment with the exact amount</li>
+          <li>The widget will automatically detect the payment and unlock Calendly</li>
+        </ul>
+      </li>
+
+      <li>
+        <strong>Deploy:</strong> Copy the widget files to your web server and include them in your booking page.
+      </li>
+    </ol>
+
+    <div class="note">
+      <p>
+        <strong>Note:</strong> This is a demo with placeholder configuration values.
+        You must update the <code>data-forohtoo-server</code>, <code>data-wallet-address</code>,
+        and <code>data-calendly-url</code> attributes with your actual values for the widget to work.
+      </p>
+    </div>
+
+    <div class="note" style="margin-top: 12px; background: #dbeafe; border-left-color: #3b82f6;">
+      <p style="color: #1e3a8a;">
+        <strong>Development Tip:</strong> Use <code>data-payment-network="devnet"</code> for testing
+        and switch to <code>data-payment-network="mainnet"</code> for production.
+      </p>
+    </div>
+  </div>
+
+  <!--
+    ============================================================================
+    REQUIRED DEPENDENCIES
+    ============================================================================
+
+    1. QR Code Library: qrcodejs (loaded from CDN above)
+       - Alternative: qrcode-generator, qr.js
+       - Must be loaded before payment-booking-widget.js
+
+    2. Calendly Widget (optional):
+       - Can use Calendly's official widget.js
+       - Or the widget will fallback to iframe embed
+
+    3. Modern Browser with:
+       - EventSource API (SSE support)
+       - crypto.randomUUID() (or widget uses polyfill)
+  -->
+
+  <script>
+    // Console helper for debugging
+    console.log('%c Payment Booking Widget Loaded ', 'background: #6366f1; color: white; font-weight: bold; padding: 4px 8px;');
+    console.log('Widget states:', PaymentBookingWidget.STATES);
+    console.log('');
+    console.log('To test the payment flow:');
+    console.log('1. Ensure forohtoo server is running and accessible');
+    console.log('2. Update configuration with your actual values');
+    console.log('3. Scan QR code with Solana wallet');
+    console.log('4. Send payment with correct amount and memo');
+    console.log('');
+    console.log('Check the browser console for payment monitoring logs.');
+  </script>
+</body>
+</html>
